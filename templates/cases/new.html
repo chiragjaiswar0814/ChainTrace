@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}New Case - ChainTrace{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+  <h1 class="h3 mb-1">New case</h1>
+  <div class="small-muted">Create an investigation record</div>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    <form method="post" action="/cases/new" class="row g-3">
+      <div class="col-md-4">
+        <label class="form-label">Case ID</label>
+        <input class="form-control" name="case_id" placeholder="CT-2026-001" required />
+      </div>
+      <div class="col-md-8">
+        <label class="form-label">Title</label>
+        <input class="form-control" name="title" placeholder="Internal incident triage" required />
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Investigator name</label>
+        <input class="form-control" name="investigator_name" placeholder="Analyst name" required />
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Status</label>
+        <select class="form-select" name="status">
+          <option>Open</option>
+          <option>In Review</option>
+          <option>Closed</option>
+        </select>
+      </div>
+      <div class="col-12">
+        <label class="form-label">Notes</label>
+        <textarea class="form-control" name="notes" rows="4" placeholder="Optional context, scope, and handling notes..."></textarea>
+      </div>
+      <div class="col-12">
+        <button class="btn btn-outline-light" type="submit">Create case</button>
+        <a class="btn btn-link link-secondary" href="/cases">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

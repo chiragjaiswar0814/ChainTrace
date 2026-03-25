@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - ChainTrace{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-3">
+  <div>
+    <h1 class="h3 mb-1">Dashboard</h1>
+    <div class="small-muted">Local evidence chain-of-custody manager</div>
+  </div>
+  <div class="no-print">
+    <a class="btn btn-sm btn-outline-light" href="/cases/new">New case</a>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="card">
+      <div class="card-body">
+        <div class="small text-secondary">Total cases</div>
+        <div class="display-6">{{ total_cases }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card">
+      <div class="card-body">
+        <div class="small text-secondary">Total evidence items</div>
+        <div class="display-6">{{ total_evidence }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-2">
+    <div class="card">
+      <div class="card-body">
+        <div class="small text-secondary">Verified</div>
+        <div class="h2 mb-0">{{ verif_ok }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-2">
+    <div class="card">
+      <div class="card-body">
+        <div class="small text-secondary">Mismatch</div>
+        <div class="h2 mb-0">{{ verif_bad }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-2">
+    <div class="card">
+      <div class="card-body">
+        <div class="small text-secondary">Unverified</div>
+        <div class="h2 mb-0">{{ verif_none }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card">
+      <div class="card-header d-flex align-items-center justify-content-between">
+        <div class="fw-semibold">Recently added evidence</div>
+        <a class="btn btn-sm btn-outline-light no-print" href="/evidence">View all</a>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover mb-0">
+            <thead>
+              <tr>
+                <th>Evidence ID</th>
+                <th>Item</th>
+                <th>Custodian</th>
+                <th>Verification</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for e in recent_evidence %}
+              <tr>
+                <td><a class="link-light" href="/evidence/{{ e.evidence_id }}">{{ e.evidence_id }}</a></td>
+                <td>{{ e.item_name }}</td>
+                <td>{{ e.current_custodian }}</td>
+                <td>
+                  {% if e.last_verification_result == 'match' %}
+                    <span class="badge text-bg-success">Match</span>
+                  {% elif e.last_verification_result == 'mismatch' %}
+                    <span class="badge text-bg-danger">Mismatch</span>
+                  {% else %}
+                    <span class="badge text-bg-secondary">Unverified</span>
+                  {% endif %}
+                </td>
+              </tr>
+              {% else %}
+              <tr><td colspan="4" class="text-secondary p-3">No evidence items yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card">
+      <div class="card-header d-flex align-items-center justify-content-between">
+        <div class="fw-semibold">Recent custody events</div>
+      </div>
+      <div class="card-body">
+        {% for ev in recent_events %}
+          <div class="border-bottom pb-2 mb-2" style="border-color: var(--ct-border) !important;">
+            <div class="d-flex justify-content-between">
+              <div class="fw-semibold">
+                <a class="link-light" href="/evidence/{{ ev.evidence_item.evidence_id }}">{{ ev.evidence_item.evidence_id }}</a>
+              </div>
+              <div class="small-muted">{{ ev.occurred_at.strftime('%Y-%m-%d %H:%M') }}</div>
+            </div>
+            <div class="small text-secondary">{{ ev.from_person }} → {{ ev.to_person }}</div>
+            <div class="small">{{ ev.purpose }}</div>
+          </div>
+        {% else %}
+          <div class="text-secondary">No custody events recorded.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

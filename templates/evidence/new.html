@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Add Evidence - ChainTrace{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+  <div class="small-muted">Add evidence to case</div>
+  <h1 class="h3 mb-1">{{ case.case_id }} — {{ case.title }}</h1>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    <form method="post" action="/cases/{{ case.case_id }}/evidence/new" enctype="multipart/form-data" class="row g-3">
+      <div class="col-md-4">
+        <label class="form-label">Evidence ID</label>
+        <input class="form-control" name="evidence_id" placeholder="EVD-001" required />
+      </div>
+      <div class="col-md-8">
+        <label class="form-label">File name / item name</label>
+        <input class="form-control" name="item_name" placeholder="disk01.E01" required />
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Item type</label>
+        <select class="form-select" name="item_type">
+          {% for t in item_types %}
+            <option value="{{ t }}">{{ t }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Source</label>
+        <input class="form-control" name="source" placeholder="Workstation / endpoint / user" required />
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Collection date</label>
+        <input class="form-control" type="date" name="collection_date" />
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Collected by</label>
+        <input class="form-control" name="collected_by" placeholder="Technician / responder" />
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Current custodian</label>
+        <input class="form-control" name="current_custodian" placeholder="Custodian name" required />
+      </div>
+      <div class="col-12">
+        <label class="form-label">Description</label>
+        <textarea class="form-control" rows="3" name="description" placeholder="What the item contains and why it was collected"></textarea>
+      </div>
+      <div class="col-12">
+        <label class="form-label">Notes</label>
+        <textarea class="form-control" rows="3" name="notes" placeholder="Handling constraints, storage location, sealing notes..."></textarea>
+      </div>
+      <div class="col-12">
+        <div class="border rounded p-3" style="border-color: var(--ct-border) !important;">
+          <div class="fw-semibold mb-1">Optional: upload original file for hashing</div>
+          <div class="small-muted mb-2">For large images, uploading may be slow. Hashing is done locally and stored with the evidence record.</div>
+          <input class="form-control" type="file" name="original_file" />
+        </div>
+      </div>
+      <div class="col-12">
+        <button class="btn btn-outline-light" type="submit">Add evidence</button>
+        <a class="btn btn-link link-secondary" href="/cases/{{ case.case_id }}">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

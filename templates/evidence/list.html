@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Evidence - ChainTrace{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-3">
+  <div>
+    <h1 class="h3 mb-1">Evidence</h1>
+    <div class="small-muted">Evidence items across all cases</div>
+  </div>
+</div>
+
+<div class="card mb-3">
+  <div class="card-body">
+    <form class="row g-2" method="get" action="/evidence">
+      <div class="col-md-4">
+        <input class="form-control" name="q" placeholder="Search by evidence ID, item name, custodian" value="{{ q }}" />
+      </div>
+      <div class="col-md-3">
+        <select class="form-select" name="item_type">
+          <option value="">All types</option>
+          {% for t in item_types %}
+            <option value="{{ t }}" {% if item_type == t %}selected{% endif %}>{{ t }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <select class="form-select" name="status">
+          <option value="">Any verification status</option>
+          <option value="verified" {% if status == 'verified' %}selected{% endif %}>Verified (match)</option>
+          <option value="mismatch" {% if status == 'mismatch' %}selected{% endif %}>Mismatch</option>
+          <option value="unverified" {% if status == 'unverified' %}selected{% endif %}>Unverified</option>
+        </select>
+      </div>
+      <div class="col-md-2">
+        <button class="btn btn-outline-light" type="submit">Apply</button>
+        <a class="btn btn-link link-secondary" href="/evidence">Reset</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead>
+          <tr>
+            <th>Evidence ID</th>
+            <th>Item</th>
+            <th>Type</th>
+            <th>Custodian</th>
+            <th>Verification</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for e in evidence %}
+          <tr>
+            <td><a class="link-light" href="/evidence/{{ e.evidence_id }}">{{ e.evidence_id }}</a></td>
+            <td>{{ e.item_name }}</td>
+            <td>{{ e.item_type }}</td>
+            <td>{{ e.current_custodian }}</td>
+            <td>
+              {% if e.last_verification_result == 'match' %}
+                <span class="badge text-bg-success">Match</span>
+              {% elif e.last_verification_result == 'mismatch' %}
+                <span class="badge text-bg-danger">Mismatch</span>
+              {% else %}
+                <span class="badge text-bg-secondary">Unverified</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5" class="text-secondary p-3">No evidence found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}{{ case.case_id }} - ChainTrace{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-3">
+  <div>
+    <div class="small-muted">Case</div>
+    <h1 class="h3 mb-1">{{ case.case_id }} — {{ case.title }}</h1>
+    <div class="small text-secondary">Investigator: {{ case.investigator_name }} · Status: {{ case.status }} · Created: {{ case.created_at.strftime('%Y-%m-%d') }}</div>
+  </div>
+  <div class="no-print">
+    <a class="btn btn-sm btn-outline-light" href="/cases/{{ case.case_id }}/evidence/new">Add evidence</a>
+    <a class="btn btn-sm btn-outline-light" href="/cases/{{ case.case_id }}/report">Case report</a>
+  </div>
+</div>
+
+{% if case.notes %}
+<div class="card mb-3">
+  <div class="card-header fw-semibold">Notes</div>
+  <div class="card-body">
+    <div style="white-space: pre-wrap;">{{ case.notes }}</div>
+  </div>
+</div>
+{% endif %}
+
+<div class="card">
+  <div class="card-header d-flex align-items-center justify-content-between">
+    <div class="fw-semibold">Evidence items</div>
+    <div class="small-muted">{{ case.evidence_items|length }} items</div>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead>
+          <tr>
+            <th>Evidence ID</th>
+            <th>Item</th>
+            <th>Type</th>
+            <th>Custodian</th>
+            <th>Hashes</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for e in case.evidence_items %}
+          <tr>
+            <td><a class="link-light" href="/evidence/{{ e.evidence_id }}">{{ e.evidence_id }}</a></td>
+            <td>{{ e.item_name }}</td>
+            <td>{{ e.item_type }}</td>
+            <td>{{ e.current_custodian }}</td>
+            <td>
+              {% if e.original_sha256 %}
+                <span class="badge text-bg-success">Stored</span>
+              {% else %}
+                <span class="badge text-bg-secondary">None</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5" class="text-secondary p-3">No evidence items for this case yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

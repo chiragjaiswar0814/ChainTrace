@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% block title %}{{ item.evidence_id }} - ChainTrace{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-start justify-content-between mb-3">
+  <div>
+    <div class="small-muted">Evidence</div>
+    <h1 class="h3 mb-1">{{ item.evidence_id }} — {{ item.item_name }}</h1>
+    <div class="small text-secondary">
+      Case: <a class="link-light" href="/cases/{{ item.case.case_id }}">{{ item.case.case_id }}</a>
+      · Type: {{ item.item_type }}
+      · Custodian: {{ item.current_custodian }}
+    </div>
+  </div>
+  <div class="no-print">
+    <a class="btn btn-sm btn-outline-light" href="/evidence/{{ item.evidence_id }}/custody/new">Record transfer</a>
+    <a class="btn btn-sm btn-outline-light" href="/evidence/{{ item.evidence_id }}/report">Printable report</a>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card mb-3">
+      <div class="card-header fw-semibold">Evidence details</div>
+      <div class="card-body">
+        <div class="row g-2">
+          <div class="col-md-6">
+            <div class="small text-secondary">Source</div>
+            <div>{{ item.source }}</div>
+          </div>
+          <div class="col-md-6">
+            <div class="small text-secondary">Collected by</div>
+            <div>{{ item.collected_by or '—' }}</div>
+          </div>
+          <div class="col-md-6">
+            <div class="small text-secondary">Collection date</div>
+            <div>{{ item.collection_date.isoformat() if item.collection_date else '—' }}</div>
+          </div>
+          <div class="col-md-6">
+            <div class="small text-secondary">Created</div>
+            <div>{{ item.created_at.strftime('%Y-%m-%d %H:%M') }}</div>
+          </div>
+        </div>
+        {% if item.description %}
+          <hr style="border-color: var(--ct-border);" />
+          <div class="small text-secondary">Description</div>
+          <div style="white-space: pre-wrap;">{{ item.description }}</div>
+        {% endif %}
+        {% if item.notes %}
+          <hr style="border-color: var(--ct-border);" />
+          <div class="small text-secondary">Notes</div>
+          <div style="white-space: pre-wrap;">{{ item.notes }}</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header fw-semibold">Chain-of-custody timeline</div>
+      <div class="card-body">
+        {% for ev in item.custody_events %}
+          <div class="border-bottom pb-2 mb-2" style="border-color: var(--ct-border) !important;">
+            <div class="d-flex justify-content-between">
+              <div class="fw-semibold">{{ ev.from_person }} → {{ ev.to_person }}</div>
+              <div class="small-muted">{{ ev.occurred_at.strftime('%Y-%m-%d %H:%M') }}</div>
+            </div>
+            <div class="small text-secondary">{{ ev.purpose }}</div>
+            {% if ev.notes %}
+              <div class="small" style="white-space: pre-wrap;">{{ ev.notes }}</div>
+            {% endif %}
+          </div>
+        {% else %}
+          <div class="text-secondary">No custody events recorded.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card mb-3">
+      <div class="card-header fw-semibold">Stored hashes</div>
+      <div class="card-body">
+        {% if item.original_sha256 %}
+          <div class="small text-secondary mb-1">Original file</div>
+          <div class="small-muted">{{ item.original_filename or '—' }}{% if item.original_filesize %} · {{ item.original_filesize }} bytes{% endif %}</div>
+          <div class="mt-2">
+            <div class="small text-secondary">MD5</div>
+            <pre class="hash">{{ item.original_md5 }}</pre>
+          </div>
+          <div class="mt-2">
+            <div class="small text-secondary">SHA-256</div>
+            <pre class="hash">{{ item.original_sha256 }}</pre>
+          </div>
+        {% else %}
+          <div class="text-secondary">No original hashes stored. You can still track custody, but verification requires original hashes.</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="card mb-3">
+      <div class="card-header fw-semibold">Verification</div>
+      <div class="card-body">
+        <div class="d-flex align-items-center justify-content-between mb-2">
+          <div>
+            <div class="small text-secondary">Last verification</div>
+            <div>
+              {% if item.last_verification_at %}
+                {{ item.last_verification_at.strftime('%Y-%m-%d %H:%M') }}
+              {% else %}
+                <span class="text-secondary">Never</span>
+              {% endif %}
+            </div>
+          </div>
+          <div>
+            {% if item.last_verification_result == 'match' %}
+              <span class="badge text-bg-success">Match</span>
+            {% elif item.last_verification_result == 'mismatch' %}
+              <span class="badge text-bg-danger">Mismatch</span>
+            {% else %}
+              <span class="badge text-bg-secondary">Unverified</span>
+            {% endif %}
+          </div>
+        </div>
+
+        <form class="no-print" method="post" action="/evidence/{{ item.evidence_id }}/verify" enctype="multipart/form-data">
+          <div class="mb-2">
+            <input class="form-control" type="file" name="verify_file" required />
+          </div>
+          <button class="btn btn-outline-light" type="submit">Verify against stored hashes</button>
+        </form>
+
+        {% if item.last_verified_sha256 %}
+          <hr style="border-color: var(--ct-border);" />
+          <div class="small text-secondary mb-1">Last verification file</div>
+          <div class="small-muted">{{ item.last_verified_filename }}{% if item.last_verified_filesize %} · {{ item.last_verified_filesize }} bytes{% endif %}</div>
+          <div class="mt-2">
+            <div class="small text-secondary">MD5</div>
+            <pre class="hash">{{ item.last_verified_md5 }}</pre>
+          </div>
+          <div class="mt-2">
+            <div class="small text-secondary">SHA-256</div>
+            <pre class="hash">{{ item.last_verified_sha256 }}</pre>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

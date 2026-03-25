@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Record Custody Event - ChainTrace{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+  <div class="small-muted">Record custody transfer</div>
+  <h1 class="h3 mb-1">{{ item.evidence_id }} — {{ item.item_name }}</h1>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    <form method="post" action="/evidence/{{ item.evidence_id }}/custody/new" class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label">From</label>
+        <input class="form-control" name="from_person" value="{{ item.current_custodian }}" required />
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">To</label>
+        <input class="form-control" name="to_person" placeholder="Receiving custodian" required />
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Date/time</label>
+        <input class="form-control" type="datetime-local" name="occurred_at" />
+        <div class="small-muted mt-1">Leave blank to use current time.</div>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Purpose</label>
+        <input class="form-control" name="purpose" placeholder="Analysis / imaging / review / storage" required />
+      </div>
+      <div class="col-12">
+        <label class="form-label">Notes</label>
+        <textarea class="form-control" rows="3" name="notes" placeholder="Seal condition, storage location, handoff details..."></textarea>
+      </div>
+      <div class="col-12">
+        <button class="btn btn-outline-light" type="submit">Record event</button>
+        <a class="btn btn-link link-secondary" href="/evidence/{{ item.evidence_id }}">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

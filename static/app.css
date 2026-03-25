@@ -1,0 +1,63 @@
+:root {
+  --ct-bg: #0b0f14;
+  --ct-panel: #101826;
+  --ct-border: #1f2a3a;
+  --ct-muted: #9aa4b2;
+}
+
+html, body {
+  height: 100%;
+}
+
+body {
+  background: radial-gradient(1200px 600px at 20% 0%, #101a2b 0%, var(--ct-bg) 55%);
+}
+
+.navbar {
+  border-bottom: 1px solid var(--ct-border);
+  background-color: rgba(16, 24, 38, 0.75) !important;
+  backdrop-filter: blur(8px);
+}
+
+.card {
+  background-color: var(--ct-panel);
+  border: 1px solid var(--ct-border);
+}
+
+.table {
+  --bs-table-bg: transparent;
+}
+
+.table thead th {
+  color: #c7d2fe;
+  border-bottom-color: var(--ct-border);
+}
+
+.table td, .table th {
+  border-top-color: var(--ct-border);
+}
+
+.badge {
+  border: 1px solid rgba(255,255,255,0.08);
+}
+
+.small-muted {
+  color: var(--ct-muted);
+  font-size: 0.82rem;
+}
+
+pre.hash {
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  background: rgba(0,0,0,0.25);
+  border: 1px solid var(--ct-border);
+  border-radius: 0.5rem;
+  overflow-x: auto;
+}
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: #fff !important; }
+  .card { border: 1px solid #ddd !important; background: #fff !important; }
+  .table td, .table th { border-color: #ccc !important; }
+}
